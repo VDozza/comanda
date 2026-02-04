@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Fechar Comanda #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="fechar-comanda">
+    <a href="{% url 'dashboard_caixa' %}" class="btn-back">
+        <i class="fas fa-arrow-left"></i> Voltar
+    </a>
+    
+    <div class="fechar-header">
+        <h2><i class="fas fa-cash-register"></i> Fechar Comanda</h2>
+        <div class="comanda-info">
+            <p><strong>Comanda #{{ order.id }}</strong></p>
+            {% if order.table_number %}
+            <p><i class="fas fa-table"></i> Mesa {{ order.table_number }}</p>
+            {% endif %}
+            {% if order.customer_name %}
+            <p><i class="fas fa-user"></i> {{ order.customer_name }}</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="total-display">
+        <h3>Total a pagar</h3>
+        <div class="total-value">R$ {{ order.total|floatformat:2 }}</div>
+    </div>
+    
+    <div class="items-summary">
+        <h4>Itens da comanda</h4>
+        {% for item in order.order_items.all %}
+        <div class="item-summary">
+            <span>{{ item.quantity }}x {{ item.product.name }}</span>
+            <span>R$ {{ item.subtotal|floatformat:2 }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <form method="post" class="payment-form">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="id_method">Forma de Pagamento</label>
+            {{ form.method }}
+        </div>
+        
+        <div class="payment-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            <p>Ao confirmar, a comanda será fechada e não poderá mais ser alterada.</p>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-success btn-lg">
+                <i class="fas fa-check"></i> Confirmar Pagamento
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

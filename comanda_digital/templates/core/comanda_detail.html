@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Comanda #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="comanda-header">
+    <a href="{% url 'dashboard_garcom' %}" class="btn-back">
+        <i class="fas fa-arrow-left"></i> Voltar
+    </a>
+    <div class="comanda-title">
+        <h2>
+            {% if order.table_number %}
+            <i class="fas fa-table"></i> Mesa {{ order.table_number }}
+            {% elif order.customer_name %}
+            <i class="fas fa-user"></i> {{ order.customer_name }}
+            {% else %}
+            <i class="fas fa-receipt"></i> Comanda #{{ order.id }}
+            {% endif %}
+        </h2>
+        <div class="comanda-status status-{{ order.status }}">
+            {{ order.get_status_display }}
+        </div>
+    </div>
+</div>
+
+<div class="comanda-info">
+    <div class="info-card">
+        <div class="info-item">
+            <i class="fas fa-user-tie"></i>
+            <span>Garçom: {{ order.waiter.username }}</span>
+        </div>
+        <div class="info-item">
+            <i class="fas fa-clock"></i>
+            <span>Aberta: {{ order.created_at|date:"d/m/Y H:i" }}</span>
+        </div>
+        {% if order.closed_at %}
+        <div class="info-item">
+            <i class="fas fa-clock"></i>
+            <span>Fechada: {{ order.closed_at|date:"d/m/Y H:i" }}</span>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if order.status == 'aberta' and user_type == 'garcom' %}
+<div class="add-item-section">
+    <h3><i class="fas fa-plus-circle"></i> Adicionar Item</h3>
+    <form method="post" class="add-item-form">
+        {% csrf_token %}
+        <div class="form-row">
+            <div class="form-group">
+                <label for="id_product">Produto</label>
+                <select name="product" id="id_product" class="form-control" required>
+                    <option value="">Selecione um produto...</option>
+                    {% for product in active_products %}
+                    <option value="{{ product.id }}" data-price="{{ product.price }}">
+                        {{ product.name }} - R$ {{ product.price|floatformat:2 }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="id_quantity">Quantidade</label>
+                <input type="number" name="quantity" id="id_quantity" 
+                       class="form-control" value="1" min="1" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="id_observation">Observação</label>
+            <textarea name="observation" id="id_observation" 
+                     class="form-control" rows="2" 
+                     placeholder="Ex: Sem cebola, ponto da carne, etc."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Adicionar Item
+        </button>
+    </form>
+</div>
+{% endif %}
+
+<div class="items-section">
+    <h3><i class="fas fa-list"></i> Itens da Comanda</h3>
+    
+    {% if order_items %}
+    <div class="items-list">
+        {% for item in order_items %}
+        <div class="item-card">
+            <div class="item-header">
+                <div class="item-name">{{ item.product.name }}</div>
+                <div class="item-price">R$ {{ item.product.price|floatformat:2 }}</div>
+            </div>
+            <div class="item-details">
+                <div class="item-quantity">Quantidade: {{ item.quantity }}</div>
+                <div class="item-subtotal">Subtotal: R$ {{ item.subtotal|floatformat:2 }}</div>
+            </div>
+            {% if item.observation %}
+            <div class="item-observation">
+                <i class="fas fa-sticky-note"></i>
+                {{ item.observation }}
+            </div>
+            {% endif %}
+            {% if order.status == 'aberta' and user_type == 'garcom' %}
+            <div class="item-actions">
+                <a href="{% url 'order_item_delete' item.pk %}" 
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('Tem certeza que deseja remover este item?')">
+                    <i class="fas fa-trash"></i> Remover
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-shopping-basket"></i>
+        <p>Nenhum item adicionado ainda</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="total-section">
+    <div class="total-card">
+        <div class="total-label">Total da Comanda</div>
+        <div class="total-value">R$ {{ order.total|floatformat:2 }}</div>
+    </div>
+    
+    {% if order.status == 'aberta' and user_type == 'caixa' %}
+    <div class="payment-section">
+        <a href="{% url 'fechar_comanda' order.pk %}" class="btn btn-success btn-lg">
+            <i class="fas fa-cash-register"></i> Fechar Comanda
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,338 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Produtos{% endblock %}
+
+{% block content %}
+<div class="products-container">
+    <div class="products-header">
+        <h2><i class="fas fa-box"></i> Produtos</h2>
+        <a href="{% url 'product_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Novo Produto
+        </a>
+    </div>
+    
+    <div class="products-filters">
+        <div class="filter-buttons">
+            <a href="?status=active" class="filter-btn {% if request.GET.status != 'inactive' %}active{% endif %}">
+                Ativos
+            </a>
+            <a href="?status=inactive" class="filter-btn {% if request.GET.status == 'inactive' %}active{% endif %}">
+                Inativos
+            </a>
+            <a href="?" class="filter-btn">
+                Todos
+            </a>
+        </div>
+        
+        <div class="category-filters">
+            <a href="?category=all" class="category-btn {% if not request.GET.category or request.GET.category == 'all' %}active{% endif %}">
+                Todas
+            </a>
+            <a href="?category=espetinho" class="category-btn {% if request.GET.category == 'espetinho' %}active{% endif %}">
+                Espetinhos
+            </a>
+            <a href="?category=bebida" class="category-btn {% if request.GET.category == 'bebida' %}active{% endif %}">
+                Bebidas
+            </a>
+            <a href="?category=adicional" class="category-btn {% if request.GET.category == 'adicional' %}active{% endif %}">
+                Adicionais
+            </a>
+        </div>
+    </div>
+    
+    <div class="products-grid">
+        {% for product in products %}
+        <div class="product-card">
+            <div class="product-header">
+                <div class="product-name">{{ product.name }}</div>
+                <div class="product-status">
+                    {% if product.is_active %}
+                    <span class="status-active"><i class="fas fa-check-circle"></i> Ativo</span>
+                    {% else %}
+                    <span class="status-inactive"><i class="fas fa-times-circle"></i> Inativo</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="product-category">
+                <span class="category-badge category-{{ product.category }}">
+                    {{ product.get_category_display }}
+                </span>
+            </div>
+            
+            <div class="product-price">
+                R$ {{ product.price|floatformat:2 }}
+            </div>
+            
+            {% if product.description %}
+            <div class="product-description">
+                {{ product.description|truncatechars:100 }}
+            </div>
+            {% endif %}
+            
+            <div class="product-actions">
+                <a href="{% url 'product_edit' product.pk %}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-edit"></i> Editar
+                </a>
+                <form method="post" action="{% url 'product_toggle' product.pk %}" class="toggle-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm {% if product.is_active %}btn-warning{% else %}btn-success{% endif %}">
+                        {% if product.is_active %}
+                        <i class="fas fa-toggle-off"></i> Desativar
+                        {% else %}
+                        <i class="fas fa-toggle-on"></i> Ativar
+                        {% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <i class="fas fa-box-open"></i>
+            <h3>Nenhum produto encontrado</h3>
+            <p>Clique em "Novo Produto" para começar</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+.products-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.products-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.products-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #333;
+    margin: 0;
+}
+
+.products-filters {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.filter-btn, .category-btn {
+    padding: 8px 16px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s;
+}
+
+.filter-btn {
+    background-color: #f5f5f5;
+    color: #666;
+}
+
+.filter-btn.active {
+    background-color: #2e7d32;
+    color: white;
+}
+
+.category-filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.category-btn {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.category-btn.active {
+    background-color: #2e7d32;
+    color: white;
+}
+
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.product-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+    transition: all 0.3s;
+    border-top: 4px solid #2e7d32;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+}
+
+.product-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+}
+
+.product-name {
+    font-weight: 600;
+    color: #333;
+    font-size: 18px;
+    flex: 1;
+}
+
+.product-status {
+    font-size: 12px;
+}
+
+.status-active {
+    color: #2e7d32;
+    background-color: #e8f5e9;
+    padding: 4px 8px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.status-inactive {
+    color: #d32f2f;
+    background-color: #ffebee;
+    padding: 4px 8px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.product-category {
+    margin-bottom: 15px;
+}
+
+.category-badge {
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.category-espetinho {
+    background-color: #fff3e0;
+    color: #ef6c00;
+}
+
+.category-bebida {
+    background-color: #e3f2fd;
+    color: #1565c0;
+}
+
+.category-adicional {
+    background-color: #f3e5f5;
+    color: #7b1fa2;
+}
+
+.product-price {
+    font-size: 24px;
+    font-weight: 700;
+    color: #2e7d32;
+    margin-bottom: 15px;
+}
+
+.product-description {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 20px;
+    padding: 10px;
+    background-color: #f9f9f9;
+    border-radius: 6px;
+}
+
+.product-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.toggle-form {
+    display: inline;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+.btn-warning {
+    background-color: #ff9800;
+    color: white;
+}
+
+.btn-warning:hover {
+    background-color: #f57c00;
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+}
+
+.empty-state i {
+    font-size: 60px;
+    color: #ddd;
+    margin-bottom: 20px;
+}
+
+.empty-state h3 {
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.empty-state p {
+    color: #666;
+    margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .products-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .product-actions {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}

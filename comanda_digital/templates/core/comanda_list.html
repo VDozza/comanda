@@ -1,0 +1,308 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Comandas{% endblock %}
+
+{% block content %}
+<div class="comandas-container">
+    <div class="comandas-header">
+        <h2>
+            <i class="fas fa-list"></i>
+            {% if user_type == 'caixa' %}
+            Comandas Abertas
+            {% else %}
+            Todas as Comandas
+            {% endif %}
+        </h2>
+        
+        {% if user_type == 'garcom' %}
+        <a href="{% url 'order_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nova Comanda
+        </a>
+        {% endif %}
+    </div>
+    
+    <div class="filters">
+        <div class="filter-tabs">
+            <a href="?status=aberta" class="filter-tab {% if request.GET.status == 'aberta' or not request.GET.status %}active{% endif %}">
+                <i class="fas fa-clock"></i> Abertas
+            </a>
+            <a href="?status=fechada" class="filter-tab {% if request.GET.status == 'fechada' %}active{% endif %}">
+                <i class="fas fa-check-circle"></i> Fechadas
+            </a>
+            <a href="?" class="filter-tab {% if request.GET.status == 'all' %}active{% endif %}">
+                <i class="fas fa-list"></i> Todas
+            </a>
+        </div>
+    </div>
+    
+    <div class="comandas-list">
+        {% if orders %}
+            {% for order in orders %}
+            <a href="{% url 'order_detail' order.pk %}" class="comanda-card">
+                <div class="comanda-header">
+                    <div class="comanda-id">#{{ order.id }}</div>
+                    <div class="comanda-status status-{{ order.status }}">
+                        {{ order.get_status_display }}
+                    </div>
+                </div>
+                
+                <div class="comanda-info">
+                    <div class="comanda-desc">
+                        {% if order.table_number %}
+                        <i class="fas fa-table"></i> Mesa {{ order.table_number }}
+                        {% elif order.customer_name %}
+                        <i class="fas fa-user"></i> {{ order.customer_name }}
+                        {% else %}
+                        <i class="fas fa-receipt"></i> Comanda #{{ order.id }}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="comanda-meta">
+                        <span><i class="fas fa-clock"></i> {{ order.created_at|date:"H:i" }}</span>
+                        <span><i class="fas fa-user-tie"></i> {{ order.waiter.username }}</span>
+                    </div>
+                </div>
+                
+                <div class="comanda-footer">
+                    <div class="comanda-items">
+                        <i class="fas fa-utensils"></i>
+                        {{ order.order_items.count }} item{{ order.order_items.count|pluralize }}
+                    </div>
+                    <div class="comanda-total">
+                        R$ {{ order.total|floatformat:2 }}
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-clipboard-list"></i>
+                <h3>Nenhuma comanda encontrada</h3>
+                <p>
+                    {% if request.GET.status == 'fechada' %}
+                    Não há comandas fechadas no momento.
+                    {% else %}
+                    Não há comandas abertas no momento.
+                    {% endif %}
+                </p>
+                {% if user_type == 'garcom' %}
+                <a href="{% url 'order_create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Criar primeira comanda
+                </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.comandas-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.comandas-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.comandas-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #333;
+    margin: 0;
+}
+
+.filters {
+    margin-bottom: 30px;
+}
+
+.filter-tabs {
+    display: flex;
+    background: white;
+    border-radius: 10px;
+    padding: 5px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.filter-tab {
+    flex: 1;
+    text-align: center;
+    padding: 12px;
+    text-decoration: none;
+    color: #666;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.filter-tab:hover {
+    color: #2e7d32;
+    background-color: #f5f5f5;
+}
+
+.filter-tab.active {
+    background-color: #2e7d32;
+    color: white;
+}
+
+.comandas-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.comanda-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+    transition: all 0.3s;
+    border-left: 4px solid #2e7d32;
+}
+
+.comanda-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+}
+
+.comanda-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.comanda-id {
+    font-weight: 700;
+    color: #333;
+    font-size: 18px;
+}
+
+.comanda-status {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-aberta {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.status-fechada {
+    background-color: #f5f5f5;
+    color: #666;
+}
+
+.comanda-info {
+    margin-bottom: 15px;
+}
+
+.comanda-desc {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: #333;
+    font-size: 16px;
+}
+
+.comanda-meta {
+    display: flex;
+    gap: 15px;
+    font-size: 14px;
+    color: #666;
+}
+
+.comanda-meta i {
+    margin-right: 4px;
+}
+
+.comanda-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #eee;
+    padding-top: 15px;
+}
+
+.comanda-items {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #666;
+    font-size: 14px;
+}
+
+.comanda-total {
+    font-size: 18px;
+    font-weight: 700;
+    color: #2e7d32;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+}
+
+.empty-state i {
+    font-size: 60px;
+    color: #ddd;
+    margin-bottom: 20px;
+}
+
+.empty-state h3 {
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.empty-state p {
+    color: #666;
+    margin-bottom: 25px;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+@media (max-width: 600px) {
+    .comandas-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .filter-tabs {
+        flex-direction: column;
+    }
+    
+    .comanda-meta {
+        flex-direction: column;
+        gap: 5px;
+    }
+    
+    .comanda-footer {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+    }
+}
+</style>
+{% endblock %}

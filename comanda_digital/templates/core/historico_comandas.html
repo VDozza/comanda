@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Histórico de Comandas{% endblock %}
+
+{% block content %}
+<div class="historico-container">
+    <div class="historico-header">
+        <h2><i class="fas fa-history"></i> Histórico de Comandas</h2>
+        
+        <form method="get" class="filter-form">
+            <div class="filter-row">
+                <div class="form-group">
+                    <label for="start_date">Data Inicial</label>
+                    <input type="date" name="start_date" id="start_date" 
+                           class="form-control" value="{{ start_date }}">
+                </div>
+                <div class="form-group">
+                    <label for="end_date">Data Final</label>
+                    <input type="date" name="end_date" id="end_date" 
+                           class="form-control" value="{{ end_date }}">
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-filter"></i> Filtrar
+                </button>
+                <a href="?" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Limpar
+                </a>
+            </div>
+        </form>
+    </div>
+    
+    {% if start_date or end_date %}
+    <div class="resumo-card">
+        <h3><i class="fas fa-chart-bar"></i> Resumo do Período</h3>
+        <div class="resumo-grid">
+            <div class="resumo-item">
+                <div class="resumo-value">{{ total_comandas }}</div>
+                <div class="resumo-label">Comandas</div>
+            </div>
+            <div class="resumo-item">
+                <div class="resumo-value">R$ {{ total_vendido|floatformat:2 }}</div>
+                <div class="resumo-label">Total Vendido</div>
+            </div>
+            <div class="resumo-item">
+                <div class="resumo-value">
+                    {% if total_comandas > 0 %}
+                    R$ {{ total_vendido|floatformat:2|div:total_comandas }}
+                    {% else %}
+                    R$ 0.00
+                    {% endif %}
+                </div>
+                <div class="resumo-label">Média por Comanda</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="comandas-list">
+        {% if orders %}
+            <div class="table-responsive">
+                <table class="comandas-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Mesa/Cliente</th>
+                            <th>Garçom</th>
+                            <th>Data/Hora</th>
+                            <th>Pagamento</th>
+                            <th>Total</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>
+                                {% if order.table_number %}
+                                Mesa {{ order.table_number }}
+                                {% elif order.customer_name %}
+                                {{ order.customer_name }}
+                                {% else %}
+                                #{{ order.id }}
+                                {% endif %}
+                            </td>
+                            <td>{{ order.waiter.username }}</td>
+                            <td>{{ order.closed_at|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                {% if order.payment %}
+                                {{ order.payment.get_method_display }}
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td class="text-right">R$ {{ order.total|floatformat:2 }}</td>
+                            <td>
+                                <a href="{% url 'order_detail' order.pk %}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-history"></i>
+                <h3>Nenhuma comanda encontrada</h3>
+                <p>Não há histórico para o período selecionado</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.historico-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.historico-header {
+    margin-bottom: 30px;
+}
+
+.historico-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.filter-form {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.filter-row {
+    display: flex;
+    gap: 15px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.filter-row .form-group {
+    flex: 1;
+    min-width: 150px;
+}
+
+.resumo-card {
+    background: white;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 30px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+}
+
+.resumo-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.resumo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.resumo-item {
+    text-align: center;
+    padding: 20px;
+    background: #f9f9f9;
+    border-radius: 8px;
+    border-left: 4px solid #2e7d32;
+}
+
+.resumo-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: #2e7d32;
+    margin-bottom: 5px;
+}
+
+.resumo-label {
+    color: #666;
+    font-size: 14px;
+}
+
+.table-responsive {
+    overflow-x: auto;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+}
+
+.comandas-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.comandas-table th {
+    background-color: #f5f5f5;
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 2px solid #eee;
+}
+
+.comandas-table td {
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.comandas-table tr:hover {
+    background-color: #f9f9f9;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+@media (max-width: 768px) {
+    .filter-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .filter-row .form-group {
+        min-width: auto;
+    }
+    
+    .resumo-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .comandas-table {
+        font-size: 14px;
+    }
+    
+    .comandas-table th,
+    .comandas-table td {
+        padding: 10px 5px;
+    }
+}
+</style>
+{% endblock %}

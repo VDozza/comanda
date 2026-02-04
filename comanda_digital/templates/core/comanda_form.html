@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Nova Comanda{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <a href="{% url 'dashboard_garcom' %}" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+        <h2><i class="fas fa-plus-circle"></i> Nova Comanda</h2>
+    </div>
+
+    <div class="form-card">
+        <form method="post" class="comanda-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="id_table_number">
+                    <i class="fas fa-table"></i> Número da Mesa (opcional)
+                </label>
+                <input type="text" name="table_number" id="id_table_number" 
+                       class="form-control" placeholder="Ex: 1, 2, 3..."
+                       value="{{ form.table_number.value|default_if_none:'' }}">
+                {% if form.table_number.errors %}
+                <div class="error-message">
+                    {{ form.table_number.errors }}
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_customer_name">
+                    <i class="fas fa-user"></i> Nome do Cliente (opcional)
+                </label>
+                <input type="text" name="customer_name" id="id_customer_name" 
+                       class="form-control" placeholder="Ex: João, Maria..."
+                       value="{{ form.customer_name.value|default_if_none:'' }}">
+                {% if form.customer_name.errors %}
+                <div class="error-message">
+                    {{ form.customer_name.errors }}
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="form-help">
+                <i class="fas fa-info-circle"></i>
+                <p>Preencha pelo menos um dos campos acima para identificar a comanda.</p>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-check"></i> Criar Comanda
+                </button>
+                <a href="{% url 'dashboard_garcom' %}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.form-container {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.form-header {
+    margin-bottom: 30px;
+}
+
+.form-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #333;
+    margin-top: 10px;
+}
+
+.form-card {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-group label i {
+    color: #2e7d32;
+}
+
+.form-control {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-size: 16px;
+    transition: all 0.3s;
+    background-color: #f9f9f9;
+}
+
+.form-control:focus {
+    border-color: #2e7d32;
+    background-color: white;
+    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+    outline: none;
+}
+
+.form-control::placeholder {
+    color: #999;
+}
+
+.error-message {
+    color: #d32f2f;
+    font-size: 14px;
+    margin-top: 5px;
+    padding: 8px;
+    background-color: #ffebee;
+    border-radius: 5px;
+    border-left: 4px solid #d32f2f;
+}
+
+.form-help {
+    background-color: #e8f5e9;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 25px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.form-help i {
+    color: #2e7d32;
+    font-size: 18px;
+    margin-top: 2px;
+}
+
+.form-help p {
+    margin: 0;
+    color: #1b5e20;
+    font-size: 14px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.btn-lg {
+    padding: 15px 30px;
+    font-size: 16px;
+    flex: 1;
+}
+
+.btn-secondary {
+    background-color: #757575;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background-color: #616161;
+}
+
+@media (max-width: 600px) {
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .form-card {
+        padding: 20px;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Garçom{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h2><i class="fas fa-concierge-bell"></i> Comandas Abertas</h2>
+    <a href="{% url 'order_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nova Comanda
+    </a>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-utensils"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ open_orders.count }}</h3>
+            <p>Comandas Abertas</p>
+        </div>
+    </div>
+</div>
+
+<div class="orders-list">
+    {% if open_orders %}
+        {% for order in open_orders %}
+        <a href="{% url 'order_detail' order.pk %}" class="order-card">
+            <div class="order-header">
+                <div class="order-id">#{{ order.id }}</div>
+                <div class="order-status status-aberta">Aberta</div>
+            </div>
+            <div class="order-info">
+                <div class="order-customer">
+                    {% if order.table_number %}
+                    <i class="fas fa-table"></i> Mesa {{ order.table_number }}
+                    {% elif order.customer_name %}
+                    <i class="fas fa-user"></i> {{ order.customer_name }}
+                    {% else %}
+                    <i class="fas fa-receipt"></i> Comanda #{{ order.id }}
+                    {% endif %}
+                </div>
+                <div class="order-meta">
+                    <span><i class="fas fa-clock"></i> {{ order.created_at|date:"H:i" }}</span>
+                    <span><i class="fas fa-user-tie"></i> {{ order.waiter.username }}</span>
+                </div>
+            </div>
+            <div class="order-total">
+                <strong>Total: R$ {{ order.total|floatformat:2 }}</strong>
+            </div>
+        </a>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-clipboard-list"></i>
+            <h3>Nenhuma comanda aberta</h3>
+            <p>Clique em "Nova Comanda" para começar</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

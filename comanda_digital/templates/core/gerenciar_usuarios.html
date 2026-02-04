@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gerenciar Usuários{% endblock %}
+
+{% block content %}
+<div class="gerenciar-usuarios-container">
+    <div class="header">
+        <h2><i class="fas fa-users"></i> Gerenciar Usuários</h2>
+    </div>
+    
+    <div class="users-list">
+        {% if users %}
+            {% for user in users %}
+            <div class="user-card">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="user-details">
+                        <h3>{{ user.username }}</h3>
+                        <p>{{ user.first_name }} {{ user.last_name }}</p>
+                        <p class="user-email">{{ user.email }}</p>
+                    </div>
+                </div>
+                
+                <div class="user-status">
+                    <span class="status-badge {% if user.is_active %}active{% else %}inactive{% endif %}">
+                        {% if user.is_active %}
+                        <i class="fas fa-check-circle"></i> Ativo
+                        {% else %}
+                        <i class="fas fa-times-circle"></i> Inativo
+                        {% endif %}
+                    </span>
+                    <span class="user-type-badge type-{{ user.profile.user_type|default:'garcom' }}">
+                        {{ user.profile.get_user_type_display|default:"Garçom" }}
+                    </span>
+                </div>
+                
+                <form method="post" action="{% url 'gerenciar_usuarios' %}" class="user-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_id" value="{{ user.id }}">
+                    
+                    <div class="form-group">
+                        <select name="user_type" class="form-control">
+                            <option value="garcom" {% if user.profile.user_type == 'garcom' %}selected{% endif %}>
+                                Garçom
+                            </option>
+                            <option value="caixa" {% if user.profile.user_type == 'caixa' %}selected{% endif %}>
+                                Caixa
+                            </option>
+                            <option value="admin" {% if user.profile.user_type == 'admin' %}selected{% endif %}>
+                                Administrador
+                            </option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-sm btn-primary">
+                        <i class="fas fa-save"></i> Atualizar
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-users"></i>
+                <h3>Nenhum usuário encontrado</h3>
+                <p>Não há usuários cadastrados no sistema</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.gerenciar-usuarios-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.header {
+    margin-bottom: 30px;
+}
+
+.header h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #333;
+}
+
+.users-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.user-card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+    align-items: center;
+}
+
+@media (max-width: 768px) {
+    .user-card {
+        grid-template-columns: 1fr;
+    }
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.user-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: #f5f5f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    color: #666;
+}
+
+.user-details h3 {
+    margin: 0 0 5px 0;
+    color: #333;
+    font-size: 18px;
+}
+
+.user-details p {
+    margin: 0 0 5px 0;
+    color: #666;
+    font-size: 14px;
+}
+
+.user-email {
+    color: #2e7d32 !important;
+    font-size: 13px !important;
+}
+
+.user-status {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+}
+
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-badge.active {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.status-badge.inactive {
+    background-color: #ffebee;
+    color: #d32f2f;
+}
+
+.user-type-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.type-garcom {
+    background-color: #e3f2fd;
+    color: #1565c0;
+}
+
+.type-caixa {
+    background-color: #fff3e0;
+    color: #ef6c00;
+}
+
+.type-admin {
+    background-color: #f3e5f5;
+    color: #7b1fa2;
+}
+
+.user-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-form .form-group {
+    margin: 0;
+    min-width: 120px;
+}
+
+.user-form .form-control {
+    padding: 8px 12px;
+    font-size: 14px;
+}
+
+.btn-sm {
+    padding: 8px 16px;
+    font-size: 13px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+}
+
+.empty-state i {
+    font-size: 60px;
+    color: #ddd;
+    margin-bottom: 20px;
+}
+
+.empty-state h3 {
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.empty-state p {
+    color: #666;
+    margin-bottom: 0;
+}
+</style>
+{% endblock %}
